@@ -94,14 +94,15 @@ def replace_jpegs_with_originals(pdf_path: Path, docx_path: Path) -> int:
         return 0
     by_size = index_media_by_size(media)
 
-    # Build lookup by aspect ratio. Use 2-decimal rounding for tolerance —
-    # Word downsamples images so the PDF JPEG dimensions can differ slightly
-    # from the source, shifting the 3rd decimal of the ratio.
-    by_ratio: dict[float, list[tuple[str, bytes, tuple[int, int]]]] = {}
+    # Match by aspect ratio within a relative tolerance — Word downsamples
+    # images so the PDF JPEG dimensions can differ slightly from the source.
+    # (Rounding ratios to fixed decimals fails when the two values straddle a
+    # rounding boundary, e.g. 3.5204 -> 3.52 vs 3.5287 -> 3.53.)
+    ratio_tol = 0.01
+    sources: list[tuple[str, bytes, tuple[int, int]]] = []
     for (w, h), entries in by_size.items():
-        r = round(w / h, 2)
         for name, data in entries:
-            by_ratio.setdefault(r, []).append((name, data, (w, h)))
+            sources.append((name, data, (w, h)))
 
     doc = fitz.open(pdf_path)
     replaced = 0
@@ -113,8 +114,9 @@ def replace_jpegs_with_originals(pdf_path: Path, docx_path: Path) -> int:
                 if info["ext"] != "jpeg":
                     continue
                 pw, ph = info["width"], info["height"]
-                ratio = round(pw / ph, 2)
-                candidates = by_ratio.get(ratio, [])
+                ratio = pw / ph
+                candidates = [s for s in sources
+                              if abs((s[2][0] / s[2][1]) / ratio - 1) < ratio_tol]
                 # Prefer the largest candidate (most likely source)
                 candidates.sort(key=lambda t: t[2][0] * t[2][1], reverse=True)
                 if not candidates:

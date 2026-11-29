@@ -60,6 +60,7 @@ This is the central reference for functions available in the generalTools reposi
 | `nBarweb` | root | Grouped bar plot with error bars and optional individual points |
 | `raincloud_plot` | root | Create raincloud plots (distribution + scatter) |
 | `regressorBoxPlot` | root | Box plot for categorical data with optional individual points |
+| `gT_boxWithPoints` | root | Single-group boxchart at specified x with jittered individual data points |
 | `mysigstar` | root | Add significance stars/brackets to plots |
 | `compareMovie` | root | Visualize 3D data stack interactively |
 | `imageScale` | root | Plot image with NaNs as transparent |
