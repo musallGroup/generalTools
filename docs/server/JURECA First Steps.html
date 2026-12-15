@@ -1,0 +1,284 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>JURECA First Steps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column of numbered steps; each command block is tagged with the machine it runs on. */
+:root {
+  --bg: #f6f7f8;
+  --paper: #ffffff;
+  --fg: #1b2129;
+  --muted: #5b6672;
+  --rule: #dde2e7;
+  --accent: #0b5f8a;
+  --code-bg: #eef2f5;
+  --pc: #6a4fb3;
+  --jsc: #0b6e55;
+  --lab: #a35a12;
+  --warn-bg: #fff6e5;
+  --warn-fg: #7a4a00;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161b; --paper: #191e24; --fg: #e3e8ee; --muted: #9aa6b2; --rule: #2c343d;
+    --accent: #5fb3e0; --code-bg: #212830; --pc: #b39cf0; --jsc: #5cc9a7; --lab: #e7a25c;
+    --warn-bg: #2e2514; --warn-fg: #f0c574; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161b; --paper: #191e24; --fg: #e3e8ee; --muted: #9aa6b2; --rule: #2c343d;
+  --accent: #5fb3e0; --code-bg: #212830; --pc: #b39cf0; --jsc: #5cc9a7; --lab: #e7a25c;
+  --warn-bg: #2e2514; --warn-fg: #f0c574; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 23px; line-height: 1.25; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+h2 .n { font-family: var(--font-mono); font-weight: 500; font-size: 15px; color: var(--accent); min-width: 2ch; }
+h3 { font-size: 16px; font-weight: 600; margin: 8px 0 0; }
+p, li { max-width: 68ch; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.lead { font-size: 18px; color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.where-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .03em; display: inline-flex; align-items: center; gap: 6px; }
+.tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.tag.pc { color: var(--pc); } .tag.jsc { color: var(--jsc); } .tag.lab { color: var(--lab); }
+.cmd { background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--jsc); border-radius: 6px; min-width: 0; }
+.cmd.pc { border-left-color: var(--pc); } .cmd.lab { border-left-color: var(--lab); }
+.cmd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--rule); }
+.cmd pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; }
+.cmd pre .c { color: var(--muted); }
+.copy { font-family: var(--font-body); font-size: 12px; background: none; border: 1px solid var(--rule); color: var(--muted); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+.copy:hover { color: var(--fg); border-color: var(--muted); }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: 10px 14px; font-size: 15px; }
+.note strong { color: inherit; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 13px; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 0; }
+footer { font-size: 14px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">Musall lab · IBI-3 · Jülich Supercomputing Centre</div>
+  <h1>Getting started on JURECA</h1>
+  <p class="lead">This guide takes you from no account to your first job on JURECA-DC. Follow the steps in order: each one depends on the one before.</p>
+  <div class="where-key" aria-label="Where each command runs">
+    <span>Every command block says where it runs:</span>
+    <span class="tag pc">Your PC · PowerShell</span>
+    <span class="tag jsc">JURECA · bash</span>
+    <span class="tag lab">Lab PC CMP0437 · bash</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">0</span>What you get, and what it costs</h2>
+  <p>JURECA-DC is the cluster at JSC. You log in to a shared <strong>login node</strong>. You use it to edit files, install software, move data and submit jobs. The real work runs on <strong>compute nodes</strong>, which you request through the Slurm queue.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Partition</th><th>One node</th><th>Use it for</th><th>Max time</th></tr>
+    <tr><td><code>dc-cpu</code></td><td>128 cores (256 threads), 512 GB RAM</td><td>CPU jobs: MATLAB, GLMs, video decoding</td><td class="num">24 h</td></tr>
+    <tr><td><code>dc-gpu</code></td><td>4 × NVIDIA A100, 128 cores, 512 GB RAM</td><td>Facemap, Kilosort, Suite2p, deep learning</td><td class="num">24 h</td></tr>
+    <tr><td><code>dc-cpu-devel</code>, <code>dc-gpu-devel</code></td><td>same nodes</td><td>Short tests before a real run. Max 4 nodes and 2 jobs at a time.</td><td class="num">2 h</td></tr>
+  </table></div>
+  <p><strong>Cost:</strong> one node for one hour costs <strong>128 core-hours</strong>, on CPU and GPU nodes alike. You pay for the whole node even if you use one core or one GPU. Use the whole node: run several sessions side by side, or one per GPU.</p>
+  <p>Two JSC projects matter here. Compute time is charged to <strong><code>jinm60</code></strong>. Our data and code live in <strong><code>paj2631</code></strong>. You need to be a member of both.</p>
+</section>
+
+<hr>
+
+<section>
+  <h2><span class="n">1</span>Get an account</h2>
+  <ol>
+    <li>Register at <a href="https://judoor.fz-juelich.de" target="_blank" rel="noopener">JuDoor</a> with your institute email. JuDoor gives you a JSC username, for example <code>mustermann1</code>. This guide writes it as <code>&lt;jsc-user&gt;</code>.</li>
+    <li>Ask Simon or Dennis to add you to the projects <code>jinm60</code> and <code>paj2631</code>. You get an email for each invitation. Accept both in JuDoor.</li>
+    <li>In JuDoor, sign the usage agreement for <strong>JURECA</strong> and for <strong>JUDAC</strong> (JUDAC is the data-transfer system). Access appears a few hours after you sign.</li>
+    <li>If JuDoor asks you to set up two-factor authentication, set it up with an authenticator app on your phone. Every login then asks for a one-time code after your key passphrase.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Make an SSH key and upload it</h2>
+  <p>JSC does not accept passwords. You log in with an SSH key that has a passphrase. Windows 10 and 11 include OpenSSH, so you need nothing extra.</p>
+  <div class="cmd pc"><div class="cmd-head"><span class="tag pc">Your PC · PowerShell</span><button class="copy" type="button">Copy</button></div>
+<pre>ssh-keygen -t ed25519 -a 100 -f $HOME\.ssh\id_ed25519_jsc
+Get-Content $HOME\.ssh\id_ed25519_jsc.pub</pre></div>
+  <ul>
+    <li>Choose a passphrase you can type reliably. You will type it many times a day.</li>
+    <li>Copy the line that <code>Get-Content</code> prints, starting with <code>ssh-ed25519</code>. In JuDoor, open <em>Manage SSH-keys</em> for JURECA and paste it in. Do the same for JUDAC.</li>
+    <li>JuDoor requires a <strong>"from" clause</strong>, which lists the networks the key may log in from. Ask Dennis which one the lab uses, so it works from the institute network and the VPN.</li>
+    <li>Never upload or share the file <em>without</em> <code>.pub</code>. That is your private key.</li>
+  </ul>
+  <h3>Give JURECA a short name</h3>
+  <p>Create the file <code>C:\Users\&lt;you&gt;\.ssh\config</code> (no file extension) with this content:</p>
+  <div class="cmd pc"><div class="cmd-head"><span class="tag pc">Your PC · file content</span><button class="copy" type="button">Copy</button></div>
+<pre>Host jureca
+    HostName jureca.fz-juelich.de
+    User &lt;jsc-user&gt;
+    IdentityFile ~/.ssh/id_ed25519_jsc
+
+Host judac
+    HostName judac.fz-juelich.de
+    User &lt;jsc-user&gt;
+    IdentityFile ~/.ssh/id_ed25519_jsc</pre></div>
+  <p>Now <code>ssh jureca</code> logs you in. The first time, answer <code>yes</code> to the host-key question.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span>First login: set up your environment</h2>
+  <p>After login, <code>$PROJECT</code> and <code>$SCRATCH</code> are empty until you activate the project. If you forget this step, paths like <code>$PROJECT/&lt;jsc-user&gt;</code> silently turn into <code>/&lt;jsc-user&gt;</code>.</p>
+  <div class="cmd"><div class="cmd-head"><span class="tag jsc">JURECA · bash</span><button class="copy" type="button">Copy</button></div>
+<pre>jutil env activate -p paj2631 -A jinm60
+echo $PROJECT $SCRATCH        <span class="c"># must print /p/project1/paj2631 /p/scratch/paj2631</span>
+mkdir -p $PROJECT/$USER $SCRATCH/$USER</pre></div>
+  <p>To have this happen at every login, add the <code>jutil env activate</code> line to the end of <code>~/.bashrc</code>.</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Know where to put files</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Place</th><th>Path</th><th>Put here</th><th>Watch out</th></tr>
+    <tr><td><code>$HOME</code></td><td><code>/p/home/jusers/&lt;jsc-user&gt;/jureca</code></td><td>Small config files only</td><td>20 GB and 80,000 files, shared with your JUDAC home. Cannot be raised. When it is full, nothing can write anywhere in your home.</td></tr>
+    <tr><td><code>$PROJECT</code></td><td><code>/p/project1/paj2631/&lt;jsc-user&gt;</code></td><td>Code, Python environments, results</td><td>Shared with the lab. Do not change other people's folders.</td></tr>
+    <tr><td><code>$SCRATCH</code></td><td><code>/p/scratch/paj2631/&lt;jsc-user&gt;</code></td><td>Raw data while you process it, large temporary files</td><td>Files not accessed for <strong>90 days are deleted</strong>, with no backup. Keep the original on the lab NAS.</td></tr>
+  </table></div>
+  <div class="note"><strong>Keep $HOME small.</strong> Do not install conda, Python packages or MATLAB output there. VS Code's remote server and MATLAB's support files are the usual reasons the home quota fills up.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Copy data to and from JURECA</h2>
+  <p><strong>Small files</strong> (scripts, a few result files): use <code>scp</code> from your PC.</p>
+  <div class="cmd pc"><div class="cmd-head"><span class="tag pc">Your PC · PowerShell</span><button class="copy" type="button">Copy</button></div>
+<pre>scp .\analysis.py jureca:/p/project1/paj2631/&lt;jsc-user&gt;/
+scp "jureca:/p/project1/paj2631/&lt;jsc-user&gt;/results/*.csv" .</pre></div>
+  <p><strong>Large data</strong> (videos, imaging stacks, terabytes): copy straight from the lab NAS through JUDAC with UFTP. It runs on a lab Linux PC such as CMP0437, which has the NAS mounted. Ask Dennis to set up the UFTP client and key for you once. After that, a copy looks like this:</p>
+  <div class="cmd lab"><div class="cmd-head"><span class="tag lab">Lab PC CMP0437 · bash</span><button class="copy" type="button">Copy</button></div>
+<pre>UFTP=~/uftp-client-2.4.2/bin/uftp
+AUTH=https://uftp.fz-juelich.de/UFTP_Auth/rest/auth/JUDAC
+<span class="c"># NAS -&gt; JURECA</span>
+"$UFTP" cp -r -u &lt;jsc-user&gt; -i ~/.uftp/id_uftp /mnt/lts/Projects/.../session_folder "$AUTH:/p/scratch/paj2631/&lt;jsc-user&gt;/session_folder/"</pre></div>
+  <ul>
+    <li><code>cp -r</code> copies the <em>contents</em> of a folder, not the folder itself. Always name the target folder at the end of the command, as above, or files from different folders end up mixed together and overwrite each other.</li>
+    <li><code>OpenSSH Private Key integer comparison failed</code> means you mistyped the passphrase. Nothing was copied. Run the command again.</li>
+    <li>For long transfers, run the copy inside <code>tmux</code> so that it keeps going if your connection drops.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Load software</h2>
+  <p>Software is provided as modules, grouped into yearly <em>Stages</em>. Find out how to load something with <code>module spider</code>, and load exactly what it lists:</p>
+  <div class="cmd"><div class="cmd-head"><span class="tag jsc">JURECA · bash</span><button class="copy" type="button">Copy</button></div>
+<pre>module spider MATLAB                <span class="c"># which versions exist</span>
+module spider MATLAB/2024b          <span class="c"># what you have to load first</span>
+module load Stages/2024 GCCcore/.12.3.0 MATLAB/2024b</pre></div>
+  <h3>Python</h3>
+  <p>Make a virtual environment in <code>$PROJECT</code> on top of the Python module:</p>
+  <div class="cmd"><div class="cmd-head"><span class="tag jsc">JURECA · bash</span><button class="copy" type="button">Copy</button></div>
+<pre>module load Stages/2025 GCCcore/.13.3.0 Python/3.12.3
+unset PYTHONPATH                    <span class="c"># otherwise the module's packages override your own</span>
+python -m venv $PROJECT/$USER/envs/myenv
+source $PROJECT/$USER/envs/myenv/bin/activate
+pip install numpy h5py              <span class="c"># and whatever else you need</span></pre></div>
+  <div class="note"><strong>Compute nodes have no internet.</strong> Install packages, and download models, weights or datasets, on the login node before you submit the job. A library that downloads something the first time it runs will fail on a compute node.</div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Run your first job</h2>
+  <p>The login node is shared by everyone. Use it for editing, installing and quick tests of a few minutes, never for real computation. Real work goes into a job script. Save this as <code>test.sbatch</code>:</p>
+  <div class="cmd"><div class="cmd-head"><span class="tag jsc">JURECA · test.sbatch</span><button class="copy" type="button">Copy</button></div>
+<pre>#!/bin/bash
+#SBATCH --account=jinm60
+#SBATCH --partition=dc-cpu-devel
+#SBATCH --nodes=1
+#SBATCH --time=00:20:00
+#SBATCH --job-name=test
+#SBATCH --output=%x-%j.out
+#SBATCH --error=%x-%j.err
+
+module load Stages/2025 GCCcore/.13.3.0 Python/3.12.3
+unset PYTHONPATH
+source $PROJECT/$USER/envs/myenv/bin/activate
+python my_analysis.py</pre></div>
+  <div class="cmd"><div class="cmd-head"><span class="tag jsc">JURECA · bash</span><button class="copy" type="button">Copy</button></div>
+<pre>sbatch test.sbatch                  <span class="c"># prints the job ID</span>
+squeue -u $USER                     <span class="c"># PD = waiting, R = running</span>
+cat test-&lt;jobid&gt;.out                <span class="c"># output, once it runs</span>
+sacct -j &lt;jobid&gt; -o JobID,State,Elapsed,MaxRSS   <span class="c"># afterwards: did it finish, how long, how much memory</span>
+scancel &lt;jobid&gt;                     <span class="c"># stop a job</span></pre></div>
+  <ul>
+    <li>For a GPU job, use <code>--partition=dc-gpu</code> (or <code>dc-gpu-devel</code>) and add <code>#SBATCH --gres=gpu:4</code>. Always ask for all 4 GPUs: you pay for them anyway.</li>
+    <li>Set <code>--time</code> a little above what you expect. Shorter jobs start sooner, but a job that hits its limit is killed.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Before a big run</h2>
+  <ol>
+    <li><strong>Test on one node first</strong>, on a devel partition, with one or two sessions.</li>
+    <li><strong>Work out the cost</strong> from that test: nodes × hours × 128 = core-hours. For example, 10 nodes for 3 hours is 3,840 core-hours.</li>
+    <li><strong>Tell Dennis</strong> the estimate before your first production run. The budget is shared by the whole lab.</li>
+    <li><strong>Check the budget and your quotas:</strong> <code>jutil user cpuquota -u &lt;jsc-user&gt;</code> and <code>jutil user dataquota -u &lt;jsc-user&gt;</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">9</span>Optional: VS Code on JURECA</h2>
+  <p>The <em>Remote - SSH</em> extension in VS Code connects to <code>jureca</code> using the same <code>config</code> file, and lets you edit files on the cluster as if they were local. It installs a server of about 20,000 files in <code>$HOME</code>, a quarter of the file quota. Delete old server versions from <code>~/.vscode-server</code> now and then, and avoid installing many extensions.</p>
+</section>
+
+<hr>
+
+<section>
+  <h2>Getting help</h2>
+  <ul>
+    <li>JSC documentation for JURECA: <a href="https://apps.fz-juelich.de/jsc/hps/jureca/" target="_blank" rel="noopener">apps.fz-juelich.de/jsc/hps/jureca</a></li>
+    <li>JSC support (accounts, quotas, broken modules): <code>sc@fz-juelich.de</code></li>
+    <li>Lab pipeline, projects and budget: Dennis Laufs</li>
+  </ul>
+</section>
+
+<footer>Written November 2026. The partition limits, node sizes and billing rate were checked on JURECA-DC on 24 November 2026.</footer>
+</main>
+
+<script>
+document.querySelectorAll('.cmd').forEach(function (box) {
+  var btn = box.querySelector('.copy');
+  var pre = box.querySelector('pre');
+  btn.addEventListener('click', function () {
+    var text = pre.innerText;
+    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      done('Selected');
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>
+
+</body></html>
