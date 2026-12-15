@@ -131,6 +131,7 @@ Get-Content $HOME\.ssh\id_ed25519_jsc.pub</pre></div>
     <li>JuDoor requires a <strong>"from" clause</strong>, which lists the networks the key may log in from. Ask Dennis which one the lab uses, so it works from the institute network and the VPN.</li>
     <li>Never upload or share the file <em>without</em> <code>.pub</code>. That is your private key.</li>
   </ul>
+  <div class="note"><strong>JSC checks your keys.</strong> Do not leave the passphrase empty. If an existing key has none, add one with <code>ssh-keygen -p -f $HOME\.ssh\id_ed25519_jsc</code> (the key stays the same, no new upload needed). Never store a private key on JSC systems, for example in <code>~/.ssh</code> on JURECA or JUDAC: only <code>authorized_keys</code> and <code>.pub</code> files belong there. Exceptions need approval from JSC support (sc@fz-juelich.de). See the <a href="https://apps.fz-juelich.de/jsc/hps/jupiter/access.html#restrictions" target="_blank" rel="noopener">JSC access restrictions</a>.</div>
   <h3>Give JURECA a short name</h3>
   <p>Create the file <code>C:\Users\&lt;you&gt;\.ssh\config</code> (no file extension) with this content:</p>
   <div class="cmd pc"><div class="cmd-head"><span class="tag pc">Your PC · file content</span><button class="copy" type="button">Copy</button></div>
@@ -173,7 +174,7 @@ mkdir -p $PROJECT/$USER $SCRATCH/$USER</pre></div>
   <div class="cmd pc"><div class="cmd-head"><span class="tag pc">Your PC · PowerShell</span><button class="copy" type="button">Copy</button></div>
 <pre>scp .\analysis.py jureca:/p/project1/paj2631/&lt;jsc-user&gt;/
 scp "jureca:/p/project1/paj2631/&lt;jsc-user&gt;/results/*.csv" .</pre></div>
-  <p><strong>Large data</strong> (videos, imaging stacks, terabytes): copy straight from the lab NAS through JUDAC with UFTP. It runs on a lab Linux PC such as CMP0437, which has the NAS mounted. Ask Dennis to set up the UFTP client and key for you once. After that, a copy looks like this:</p>
+  <p><strong>Large data</strong> (videos, imaging stacks, terabytes): copy straight from the lab NAS through JUDAC with UFTP. It runs on a lab Linux PC such as CMP0437, which has the NAS mounted. Ask Dennis to set up the UFTP client and key for you once. The UFTP key needs a passphrase too. After that, a copy looks like this:</p>
   <div class="cmd lab"><div class="cmd-head"><span class="tag lab">Lab PC CMP0437 · bash</span><button class="copy" type="button">Copy</button></div>
 <pre>UFTP=~/uftp-client-2.4.2/bin/uftp
 AUTH=https://uftp.fz-juelich.de/UFTP_Auth/rest/auth/JUDAC
