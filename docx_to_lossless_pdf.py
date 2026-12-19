@@ -26,7 +26,7 @@ from pathlib import Path
 from io import BytesIO
 
 import pymupdf as fitz
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 
 def word_export_pdf(docx_path: Path, pdf_path: Path) -> None:
@@ -82,11 +82,23 @@ def index_media_by_size(media: dict[str, bytes]) -> dict[tuple[int, int], list[t
     return by_size
 
 
+def _thumb(data: bytes) -> Image.Image:
+    """64x64 greyscale thumbnail for content comparison."""
+    with Image.open(BytesIO(data)) as im:
+        return im.convert("L").resize((64, 64))
+
+
+def _rms(a: Image.Image, b: Image.Image) -> float:
+    """Root-mean-square grey-level difference between two thumbnails."""
+    return ImageStat.Stat(ImageChops.difference(a, b)).rms[0]
+
+
 def replace_jpegs_with_originals(pdf_path: Path, docx_path: Path) -> int:
     """
     Find every JPEG-encoded image in the PDF and, if a source image in the .docx
     has the same aspect ratio (Word may downsample so exact-size match is not
-    guaranteed), replace it with the original bytes. Returns count replaced.
+    guaranteed), replace it with the original bytes. Among same-aspect sources,
+    the one with the closest image content is used. Returns count replaced.
     """
     media = load_docx_media(docx_path)
     if not media:
@@ -99,6 +111,7 @@ def replace_jpegs_with_originals(pdf_path: Path, docx_path: Path) -> int:
     # (Rounding ratios to fixed decimals fails when the two values straddle a
     # rounding boundary, e.g. 3.5204 -> 3.52 vs 3.5287 -> 3.53.)
     ratio_tol = 0.01
+    max_rms = 15.0  # grey-level RMS on 64x64 thumbnails; true matches are ~1
     sources: list[tuple[str, bytes, tuple[int, int]]] = []
     for (w, h), entries in by_size.items():
         for name, data in entries:
@@ -117,12 +130,19 @@ def replace_jpegs_with_originals(pdf_path: Path, docx_path: Path) -> int:
                 ratio = pw / ph
                 candidates = [s for s in sources
                               if abs((s[2][0] / s[2][1]) / ratio - 1) < ratio_tol]
-                # Prefer the largest candidate (most likely source)
-                candidates.sort(key=lambda t: t[2][0] * t[2][1], reverse=True)
                 if not candidates:
                     print(f"[warn] page {pno+1}: JPEG {pw}x{ph} has no aspect match in docx media; skipping")
                     continue
-                name, data, (sw, sh) = candidates[0]
+                # Several media files can share an aspect ratio (e.g. 4:3 photos),
+                # so pick the one whose content best matches the PDF image.
+                pdf_thumb = _thumb(info["image"])
+                scored = sorted(((_rms(pdf_thumb, _thumb(s[1])), s) for s in candidates),
+                                key=lambda t: t[0])
+                err, (name, data, (sw, sh)) = scored[0]
+                if err > max_rms:
+                    print(f"[warn] page {pno+1}: JPEG {pw}x{ph} best match {name} differs too much "
+                          f"(rms {err:.1f}); skipping")
+                    continue
                 # Write to a temp file because replace_image wants a filename or stream
                 with tempfile.NamedTemporaryFile(suffix=Path(name).suffix, delete=False) as tf:
                     tf.write(data)
